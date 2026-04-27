@@ -1,62 +1,72 @@
 <h1>Твої нотатки</h1>
 
-<a href="/notes/new">➕ Додати нотатку</a> | 
-<a href="/notes/export/csv">📥 Експортувати в CSV</a>
+<nav style="margin-bottom: 20px; display: flex; gap: 10px; align-items: center;">
+    <a href="/notes/new" style="text-decoration: none; background: #28a745; color: white; padding: 8px 15px; border-radius: 5px; font-weight: bold;">➕ Додати нотатку</a>
+    <a href="/notes/export/csv" style="text-decoration: none; background: #17a2b8; color: white; padding: 8px 15px; border-radius: 5px; font-weight: bold;">📥 Експортувати CSV</a>
+    <a href="/notes/stats" style="text-decoration: none; background: #6f42c1; color: white; padding: 8px 15px; border-radius: 5px; font-weight: bold;">📊 Статистика</a>
+</nav>
 
 <hr>
 
-<section style="background: #f4f4f4; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
-    <form action="/notes" method="GET" style="display: flex; gap: 10px; flex-wrap: wrap;">
-        <input type="text" name="search" placeholder="Пошук..." value="<%= query.search || '' %>">
+<section style="background: #f4f4f4; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #ddd;">
+    <form action="/notes" method="GET" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+        <input type="text" name="search" placeholder="Пошук за назвою..." value="<%= query.search || '' %>" style="padding: 5px; border-radius: 4px; border: 1px solid #ccc;">
         
-        <select name="period">
+        <select name="period" style="padding: 5px; border-radius: 4px;">
             <option value="all" <%= query.period === 'all' ? 'selected' : '' %>>За весь час</option>
             <option value="7d" <%= query.period === '7d' ? 'selected' : '' %>>Останні 7 днів</option>
             <option value="30d" <%= query.period === '30d' ? 'selected' : '' %>>Останні 30 днів</option>
         </select>
 
-        <select name="sort">
+        <select name="sort" style="padding: 5px; border-radius: 4px;">
             <option value="newest" <%= query.sort === 'newest' ? 'selected' : '' %>>Нові спочатку</option>
             <option value="oldest" <%= query.sort === 'oldest' ? 'selected' : '' %>>Старі спочатку</option>
         </select>
 
-        <select name="limit">
-            <option value="5" <%= query.limit == 5 ? 'selected' : '' %>>5 записів</option>
-            <option value="10" <%= query.limit == 10 ? 'selected' : '' %>>10 записів</option>
+        <select name="limit" style="padding: 5px; border-radius: 4px;">
+            <option value="5" <%= query.limit == 5 ? 'selected' : '' %>>По 5 записів</option>
+            <option value="10" <%= query.limit == 10 ? 'selected' : '' %>>По 10 записів</option>
         </select>
 
-        <button type="submit" style="background: blue; color: white;">Apply</button>
-        <a href="/notes" style="text-decoration: none; padding: 5px; border: 1px solid gray;">Reset</a>
+        <button type="submit" style="background: #007bff; color: white; border: none; padding: 6px 15px; border-radius: 4px; cursor: pointer;">Apply</button>
+        <a href="/notes" style="text-decoration: none; padding: 5px 10px; border: 1px solid gray; border-radius: 4px; color: #333; background: white;">Reset</a>
     </form>
 </section>
-
-<ul>
+<form action="/notes" method="POST">
+    <input type="text" name="title" placeholder="Заголовок" required><br><br>
+    
+    <input type="text" name="tags" placeholder="Теги (через кому: work, study, news)"><br><br>
+    
+    <textarea name="content" placeholder="Ваш текст..." rows="10" cols="40" required></textarea><br><br>
+    <button type="submit">Зберегти</button>
+</form>
+<ul style="list-style: none; padding: 0;">
     <% if (notes.length > 0) { %>
         <% notes.forEach(note => { %>
-            <li style="margin-bottom: 15px; border-bottom: 1px solid #ddd; padding-bottom: 10px;">
-                <strong><%= note.created_at.toLocaleDateString() %>:</strong> 
-                <a href="/notes/<%= note.id %>/edit"><%= note.title %></a>
-                
-                <form action="/notes/<%= note.id %>/delete" method="POST" style="display:inline;">
-                    <button type="submit" onclick="return confirm('Видалити?')">Видалити</button>
-                </form>
-                
-                <p><%= note.content.substring(0, 100) %>...</p>
+            <li style="margin-bottom: 20px; border: 1px solid #eee; padding: 15px; border-radius: 8px; background: white; box-shadow: 2px 2px 5px rgba(0,0,0,0.05);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <span style="color: #666; font-size: 0.9em;"><%= new Date(note.created_at).toLocaleDateString() %></span>
+                    <form action="/notes/<%= note.id %>/delete" method="POST" style="display:inline;">
+                        <button type="submit" onclick="return confirm('Видалити цю нотатку?')" style="background: #dc3545; color: white; border: none; padding: 3px 10px; border-radius: 4px; cursor: pointer; font-size: 0.8em;">Видалити</button>
+                    </form>
+                </div>
+                <a href="/notes/<%= note.id %>/edit" style="font-size: 1.2em; font-weight: bold; color: #333; text-decoration: none; display: block; margin-bottom: 8px;"><%= note.title %></a>
+                <p style="color: #444; line-height: 1.5;"><%= note.content.substring(0, 150) %><%= note.content.length > 150 ? '...' : '' %></p>
             </li>
         <% }) %>
     <% } else { %>
-        <p>Нотаток не знайдено за такими фільтрами.</p>
+        <li style="text-align: center; color: #666; padding: 40px; border: 1px dashed #ccc;">Нотаток не знайдено. Спробуйте змінити фільтри або створити нову!</li>
     <% } %>
 </ul>
 
-<div style="margin-top: 20px;">
+<div style="margin-top: 30px; text-align: center; border-top: 1px solid #eee; padding-top: 20px;">
     <% if (currentPage > 1) { %>
-        <a href="/notes?page=<%= currentPage - 1 %>&<%= new URLSearchParams(query).toString() %>">⬅ Prev</a>
+        <a href="/notes?page=<%= currentPage - 1 %>&<%= new URLSearchParams(query).toString() %>" style="text-decoration: none; padding: 5px 12px; border: 1px solid #007bff; border-radius: 4px;">⬅ Prev</a>
     <% } %>
     
-    <span> Page <%= currentPage %> of <%= totalPages %> </span>
+    <span style="margin: 0 15px; font-weight: bold;"> Page <%= currentPage %> of <%= totalPages %> </span>
 
     <% if (currentPage < totalPages) { %>
-        <a href="/notes?page=<%= parseInt(currentPage) + 1 %>&<%= new URLSearchParams(query).toString() %>">Next ➡</a>
+        <a href="/notes?page=<%= parseInt(currentPage) + 1 %>&<%= new URLSearchParams(query).toString() %>" style="text-decoration: none; padding: 5px 12px; border: 1px solid #007bff; border-radius: 4px;">Next ➡</a>
     <% } %>
 </div>

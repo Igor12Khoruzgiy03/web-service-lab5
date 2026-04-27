@@ -1,0 +1,29 @@
+<h1>Аналітика твоїх нотаток</h1>
+<a href="/notes">⬅ Назад до списку</a>
+<hr>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+    <div style="border: 1px solid #ccc; padding: 15px;">
+        <h3>Загальні цифри</h3>
+        <p>Усього нотаток: <strong><%= stats.total_notes %></strong></p>
+        <p>За тиждень: <strong><%= stats.last_7d %></strong></p>
+        <p>Без тегів: <strong><%= stats.untagged_count %></strong></p>
+        <p>Сер. довжина тексту: <strong><%= stats.avg_length %> симв.</strong></p>
+    </div>
+
+    <div style="border: 1px solid #ccc; padding: 15px;">
+        <h3>Топ-5 тегів</h3>
+        <ul>
+            <% topTags.forEach(tag => { %>
+                <li>
+                    <a href="/notes?tag=<%= tag.name %>"><%= tag.name %></a> 
+                    (<%= tag.count %>)
+                </li>
+            <% }) %>
+        </ul>
+    </div>
+</div>
+
+<div style="margin-top: 20px; padding: 10px; background: #eef;">
+    <strong>Найдовший заголовок:</strong> <%= stats.longest_title %>
+</div>
